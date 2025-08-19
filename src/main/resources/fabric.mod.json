@@ -5,6 +5,9 @@
   "name": "Camera Control Mod",
   "description": "Custom camera control mod",
   "authors": ["Wolfine"],
+  "contact": {
+    "sources": "https://github.com/Wolrine/camera-control-mod"
+  },
   "environment": "client",
   "entrypoints": {
     "client": [

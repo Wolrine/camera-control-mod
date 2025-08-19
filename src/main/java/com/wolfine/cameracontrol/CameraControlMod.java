@@ -1,46 +1,69 @@
 package com.wolfine.cameracontrol;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
 
 public class CameraControlMod implements ClientModInitializer {
-    public static KeyBinding lookUpKey;
-    public static KeyBinding lookDownKey;
-    public static KeyBinding lookLeftKey;
-    public static KeyBinding lookRightKey;
+    public static KeyBinding keyLookUp;
+    public static KeyBinding keyLookDown;
+    public static KeyBinding keyLookLeft;
+    public static KeyBinding keyLookRight;
+    float newPitch;
 
     @Override
     public void onInitializeClient() {
-        lookUpKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.cameracontrol.lookup",
+        ModConfig.init();
+
+        keyLookUp = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "Look up",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_UP, // default arrow key ↑
-                "category.cameracontrol"
+                "Camera Control"
         ));
 
-        lookDownKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.cameracontrol.lookdown",
+        keyLookDown = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "Look down",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_DOWN,
-                "category.cameracontrol"
+                "Camera Control"
         ));
 
-        lookLeftKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.cameracontrol.lookleft",
+        keyLookLeft = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "Look left",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_LEFT,
-                "category.cameracontrol"
+                "Camera Control"
         ));
 
-        lookRightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.cameracontrol.lookright",
+        keyLookRight = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "Look right",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT,
-                "category.cameracontrol"
+                "Camera Control"
         ));
 
-        CameraController.register();
+        // Listen each client tick
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+           if (client.player != null) {
+               if (keyLookUp.isPressed()) {
+                   newPitch = MathHelper.clamp(client.player.getPitch() - ModConfig.instance.rotationSpeed, -90.0F, 90.0F);
+                   client.player.setPitch(newPitch);
+               }
+               if (keyLookDown.isPressed()) {
+                   newPitch = MathHelper.clamp(client.player.getPitch() + ModConfig.instance.rotationSpeed, -90.0F, 90.0F);
+                   client.player.setPitch(newPitch);
+               }
+               if (keyLookLeft.isPressed()) {
+                   client.player.setYaw(client.player.getYaw() - ModConfig.instance.rotationSpeed);
+               }
+               if (keyLookRight.isPressed()) {
+                   client.player.setYaw(client.player.getYaw() + ModConfig.instance.rotationSpeed);
+               }
+           }
+        });
     }
 }
