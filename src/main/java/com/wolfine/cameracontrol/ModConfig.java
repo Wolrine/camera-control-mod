@@ -19,5 +19,5 @@ public class ModConfig implements ConfigData{
 
     @ConfigEntry.Gui.Tooltip()
     @Comment("Speed in degrees per tick")
-    public float rotationSpeed = 2.5f;
+    public float rotationSpeed = 5f;
 }

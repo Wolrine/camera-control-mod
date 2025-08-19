@@ -13,6 +13,9 @@ public class CameraControlMod implements ClientModInitializer {
     public static KeyBinding keyLookLeft;
     public static KeyBinding keyLookRight;
     float newPitch;
+    float currentYaw;
+    float targetYaw;
+    float smoothedYaw;
 
     @Override
     public void onInitializeClient() {
@@ -58,10 +61,16 @@ public class CameraControlMod implements ClientModInitializer {
                    client.player.setPitch(newPitch);
                }
                if (keyLookLeft.isPressed()) {
-                   client.player.setYaw(client.player.getYaw() - ModConfig.instance.rotationSpeed);
+                   currentYaw = client.player.getYaw();
+                   targetYaw = currentYaw - ModConfig.instance.rotationSpeed;
+                   smoothedYaw = MathHelper.lerp(0.2F, currentYaw, targetYaw);
+                   client.player.setYaw(smoothedYaw);
                }
                if (keyLookRight.isPressed()) {
-                   client.player.setYaw(client.player.getYaw() + ModConfig.instance.rotationSpeed);
+                   currentYaw = client.player.getYaw();
+                   targetYaw = currentYaw + ModConfig.instance.rotationSpeed;
+                   smoothedYaw = MathHelper.lerp(0.2F, currentYaw, targetYaw);
+                   client.player.setYaw(smoothedYaw);
                }
            }
         });
